@@ -413,6 +413,14 @@ png(filename = "figures/2026.11.24_maps_producitivty.png",
 dev.off()
 
 
+################################################################
+#
+# Weight plot
+#
+#
+###########################################################
+
+
 pdf(file = "figures/2026.11.12.nestwatch_vioplots.pdf")
 
 for(i in 1:length(unique(year_summary$Species.Name))) {

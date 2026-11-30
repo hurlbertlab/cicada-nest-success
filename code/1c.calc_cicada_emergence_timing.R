@@ -149,20 +149,22 @@ summary(mid_line) #yup, still a very similar line with a different intercept.
 }
 
 text_size = 1.3
-png(filename = "figures/2026.09.03_obs_by_lat.png", 
+png(filename = "figures/2026.11.30_obs_by_lat.png", 
     width = 650,
     height = 400,
     units = "px", 
     type = "windows")
 {
+par(mar = c(5, 4, 1, 2))
 plot(j_date ~ Lat, data = cicada_points, pch = 1,
-     main = "Cicada Observation Date by Latitude",
+     #main = "Cicada Observation Date by Latitude",
      xlab = "Latitude",
-     ylab = "Julien Day",
+     ylab = "Periodical Cicada Observation Day of Year",
      cex.main = text_size,
      cex.sub = text_size, 
      cex.lab = text_size, 
-     cex.axis = text_size)
+     cex.axis = text_size,
+     xlim = c(30.5,43.5))
 abline(coef(min_bound), lty = "dashed", lwd = 4, col = "#619CFF")
 abline(coef(max_bound), lty = "dashed", lwd = 4, col = "#619CFF")
 abline(coef(mid_line), lty = "dotted", lwd = 4, col = "#619CFF")
@@ -171,6 +173,14 @@ polygon(c(polygon_x, rev(polygon_x)),
         col = adjustcolor("#619CFF", alpha.f = 0.3),
         border = NA
         )
+legend("topleft",
+       legend = c("2.5th & 97.5th Quartile Bounds",
+                  "50th Quartile"),
+       lwd = 4,
+       lty = c("dashed", "dotted"),
+       col = "#619CFF",
+       bty = "n",
+       cex = 1.2)
 } 
 dev.off()
 # Okay, now export the rqfit so we can load it in in the analysis df and use predict()
