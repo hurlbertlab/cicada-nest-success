@@ -38,17 +38,27 @@ cicada_results <- nestwatch_results |>
   mutate(term = case_when(term == "(Intercept)" ~ "Int",
                           term == "cicada_year_binary" ~ "cic",
                           term == "cicada_year_binary:h_mid" ~ "cic:h_mid",
-                          TRUE ~ term)) |>
+                          TRUE ~ term),
+         stars = case_when(p_value > 0.05 ~ "",
+                           p_value < 0.001 ~ "***",
+                           p_value < 0.01 ~ "**",
+                           p_value < 0.05 ~ "*")
+         )|>
   pivot_wider(
     id_cols = c(Species.Name, formula, n_noncicada, n_cicada), # Keep static columns as single rows
     names_from = term, # Values here become prefixes
     values_from = c(effect, estimate, std_error, signif, p_value, 
                     conf.low, conf.high, odds_ratio, or_conf_low, 
-                    or_conf_high, pct_change_odds, baseline_prob), # Varying columns
+                    or_conf_high, pct_change_odds, baseline_prob, stars), # Varying columns
     names_sep = "_"
   ) |>
   arrange(desc(n_cicada)) |>
-  mutate(sp_id = row_number()) |>
+  mutate(sp_id = row_number(),
+         label = ifelse(str_detect(Species.Name, "hickadee"),
+                                   paste0(Species.Name, " n = ", n_noncicada, ", ", n_cicada),
+                                   paste0(Species.Name, "\n n = ", n_noncicada, ", ", n_cicada)),
+         half_label = paste0("n = ", n_noncicada, ", ", n_cicada)
+         ) |>
   ungroup() 
 
 productivity_results <- read.csv("model_results/maps_gaussian_results.csv") |>
@@ -58,32 +68,50 @@ productivity_results <- read.csv("model_results/maps_gaussian_results.csv") |>
                           term == "cicada_year_binary"     ~ "cic",
                           term == "brood_y_anomaly_temp"   ~ "temp",
                           term == "brood_y_anomaly_precip" ~ "precip",
-                          TRUE ~ term)) |>
+                          TRUE ~ term),
+         stars = case_when(abs(t_value) < 2 ~ "",
+                           abs(t_value) > 3.65 ~ "***",
+                           abs(t_value) > 2.75 ~ "**",
+                           abs(t_value) > 2 ~ "*")
+         )|>
   pivot_wider(
     id_cols     = c(Species.Name, formula, n_noncicada, n_cicada),
     names_from  = term,
     values_from = c(effect, estimate, std_error, t_value, signif,
-                    conf.low, conf.high),
+                    conf.low, conf.high, stars),
     names_sep   = "_"
   ) |>
   arrange(desc(n_cicada)) |>
-  mutate(sp_id = row_number()) |>
+  mutate(sp_id = row_number(),
+         label = ifelse(str_detect(Species.Name, "hickadee"),
+                        paste0(Species.Name, " n = ", n_noncicada, ", ", n_cicada),
+                        paste0(Species.Name, "\n n = ", n_noncicada, ", ", n_cicada)),
+         half_label = paste0("n = ", n_noncicada, ", ", n_cicada)
+         )|>
   ungroup()
 
 
 weight_results <- read.csv("model_results/maps_weight_results.csv") |>
-  filter(term %in% c("cicada_year_binary", "(Intercept)", "c_end", "cicada_year_binary:c_end")) |>
+  filter(term %in% c("cicada_year_binary", "(Intercept)", "c_end", "cicada_year_binary:c_end", "y_anomaly_temp", "y_anomaly_precip", "SEXM", "SEXU")) |>
   mutate(term = case_when(term == "(Intercept)" ~ "Int",
                           term == "cicada_year_binary" ~ "cic",
                           term == "cicada_year_binary:c_end" ~ "cic_end_interaction",
-                          term == "c_end" ~ "c_end"),
+                          term == "c_end" ~ "c_end",
+                          term == "y_anomaly_precip" ~ "precip",
+                          term == "y_anomaly_temp" ~ "temp",
+                          TRUE ~ term),
          Species.Name = case_when(str_detect(Species.Name, "hickadee") == TRUE ~ "Chickadees",
          TRUE ~ Species.Name)) |>
+  mutate(stars = case_when(abs(t_value) < 2 ~ "",
+          abs(t_value) > 3.65 ~ "***",
+          abs(t_value) > 2.75 ~ "**",
+          abs(t_value) > 2 ~ "*") 
+  ) |>
   pivot_wider(
     id_cols = c(Species.Name, formula, n_noncicada, n_cicada), # Keep static columns as single rows
     names_from = term, # Values here become prefixes
-    values_from = c(effect, estimate, std_error, signif, t_value, 
-                    conf.low, conf.high, signif), # Varying columns
+    values_from = c(estimate, std_error, signif, t_value, 
+                    conf.low, conf.high, stars), # Varying columns
     names_sep = "_"
   ) |>
   arrange(desc(n_cicada)) |>
@@ -91,7 +119,12 @@ weight_results <- read.csv("model_results/maps_weight_results.csv") |>
   ungroup() |>
   mutate(color = ifelse(signif_cic == TRUE, "orange", "black"),
          c_end_color = ifelse(signif_c_end == TRUE, "orange", "black"),
-         color_interaction = ifelse(signif_cic_end_interaction == TRUE, "orange", "black"))
+         color_interaction = ifelse(signif_cic_end_interaction == TRUE, "orange", "black"),
+         label = ifelse(str_detect(Species.Name, "hickadee"),
+                        paste0(Species.Name, " n = ", n_noncicada, ", ", n_cicada),
+                        paste0(Species.Name, "\n n = ", n_noncicada, ", ", n_cicada)),
+         half_label = paste0("n = ", n_noncicada, ", ", n_cicada)
+  )
 
 #plot(y = plogis(cicada_results$estimate_Int + cicada_results$estimate_cic),
 #     x = cicada_results$sp_id,
@@ -143,7 +176,8 @@ cicada_summary <- nestwatch_df |>
 #let's plot nestwatch results
 #
 ######################################
-png(filename = "figures/2026.11.24_nestwatch_all_log_odds.png",
+{
+  png(filename = "figures/2026.11.30_nestwatch_all_log_odds.png",
     width = 820,
     height = 550)
 {
@@ -175,25 +209,46 @@ png(filename = "figures/2026.11.24_nestwatch_all_log_odds.png",
     adj = 1,                 # Right-align text so the end touches the tick
     xpd = TRUE               # Allow text to draw outside the plot box
   )
+  #add N underneath species name
+  text(
+    x = c(1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5),
+    y = par("usr")[3] - .15, # Position slightly below the x-axis line
+    labels = cicada_results$half_label,
+    cex = 1,
+    srt = 55,                # Tilt angle in degrees
+    adj = 1,                 # Right-align text so the end touches the tick
+    xpd = TRUE               # Allow text to draw outside the plot box
+  )
   abline(h = 0, lty = "dashed", lwd = 1.5)
   abline(h = -0.3, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
   abline(h = 0.47, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
-  segments(y0 = cicada_results$conf.low_cic, 
-           y1 = cicada_results$conf.high_cic,
-           x0 = cicada_results$sp_id,
-           x1 = cicada_results$sp_id,
-           lwd = 4,
-           lty = ifelse(cicada_results$signif_cic == TRUE, "solid", "dotted"),
-           col = cicada_color)
+#  segments(y0 = cicada_results$conf.low_cic, 
+#           y1 = cicada_results$conf.high_cic,
+#           x0 = cicada_results$sp_id,
+#           x1 = cicada_results$sp_id,
+#           lwd = 4,
+#           lty = ifelse(cicada_results$signif_cic == TRUE, "solid", "dotted"),
+#           col = cicada_color)
+  add_segments(df = cicada_results,
+               y = cicada_results$estimate_cic,
+               y0 = cicada_results$conf.low_cic, 
+               y1 = cicada_results$conf.high_cic,
+               x_displacement = 0,
+               col = cicada_color,
+               signif = cicada_results$signif_cic,
+               stars = cicada_results$stars_cic,
+               stars_displacement = .5)
   #hm, all the other effects are on a very different scale. Need 2 plots.
   #but, effects of cicada*h_mid are so so so small they would need another plot over again. Let's plot them with the cicada results b/c that's like, is there an effect of syncrhony w cicadas?
   add_segments(df = cicada_results, 
                y = cicada_results$`estimate_cic:h_mid`,
                x_displacement = 0.2,
-               y0 = NA,
-               y1 = NA,
+               y0 = cicada_results$`conf.low_cic:h_mid`,
+               y1 = cicada_results$`conf.high_cic:h_mid`,
                signif = cicada_results$`signif_cic:h_mid`,
-               color = cd_color)
+               color = cd_color,
+               stars = cicada_results$`stars_cic:h_mid`,
+               stars_displacement = .5)
   legend("topleft",
          legend = c("Cicada", 
                     "Cicada Synchrony"),
@@ -234,6 +289,16 @@ png(filename = "figures/2026.11.24_nestwatch_all_log_odds.png",
     adj = 1,                 # Right-align text so the end touches the tick
     xpd = TRUE               # Allow text to draw outside the plot box
   )
+  #add N underneath species name
+  text(
+    x = c(1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5),
+    y = par("usr")[3] - .03, # Position slightly below the x-axis line
+    labels = cicada_results$half_label,
+    cex = 1,
+    srt = 55,                # Tilt angle in degrees
+    adj = 1,                 # Right-align text so the end touches the tick
+    xpd = TRUE               # Allow text to draw outside the plot box
+  )
   abline(h = 0, lty = "dashed", lwd = 1.5)
   abline(h = -0.3, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
   abline(h = 0.47, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
@@ -243,7 +308,9 @@ png(filename = "figures/2026.11.24_nestwatch_all_log_odds.png",
                y0 = cicada_results$conf.low_h_mid,
                y1 = cicada_results$conf.high_h_mid,
                signif = cicada_results$signif_h_mid,
-               color = doy_color)
+               color = doy_color,
+               stars = cicada_results$stars_h_mid,
+               stars_displacement = 0.2)
   #add temp
   add_segments(cicada_results,
                y = cicada_results$estimate_y_anomaly_temp,
@@ -251,7 +318,9 @@ png(filename = "figures/2026.11.24_nestwatch_all_log_odds.png",
                y0 = cicada_results$conf.low_y_anomaly_temp,
                y1 = cicada_results$conf.high_y_anomaly_temp,
                signif = cicada_results$signif_y_anomaly_temp,
-               color = temp_color)
+               color = temp_color,
+               stars = cicada_results$stars_y_anomaly_temp,
+               stars_displacement = 0.15)
   #add precip
   add_segments(cicada_results,
                y = cicada_results$estimate_y_anomaly_precip,
@@ -259,7 +328,9 @@ png(filename = "figures/2026.11.24_nestwatch_all_log_odds.png",
                y0 = cicada_results$conf.low_y_anomaly_precip,
                y1 = cicada_results$conf.high_y_anomaly_precip,
                signif = cicada_results$signif_y_anomaly_precip,
-               color = precip_color)
+               color = precip_color,
+               stars = cicada_results$stars_y_anomaly_precip,
+               stars_displacement = 0.15)
   #legend
   legend("topleft",
          legend = c("Lat. adjusted DOY", 
@@ -294,7 +365,7 @@ png(filename = "figures/2026.11.24_nestwatch_all_log_odds.png",
            lty = 3, col = dotted_abline_color, lwd = 1.5)
 }
 dev.off()
-
+}
 
 
 
@@ -306,7 +377,8 @@ dev.off()
 #
 #
 #################################
-png(filename = "figures/2026.11.24_maps_producitivty.png",
+{
+png(filename = "figures/2026.11.30_maps_producitivty.png",
     width = 800,
     height = 800)
 {
@@ -341,13 +413,16 @@ png(filename = "figures/2026.11.24_maps_producitivty.png",
   # dotted lines marking the y-range of the bottom panel
   abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
   abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
-  segments(y0 = productivity_results$conf.low_cic,
-           y1 = productivity_results$conf.high_cic,
-           x0 = productivity_results$sp_id,
-           x1 = productivity_results$sp_id,
-           lwd = 4,
-           lty = ifelse(productivity_results$signif_cic == TRUE, "solid", "dotted"),
-           col = cicada_color)
+  add_segments(df = productivity_results,
+               y = productivity_results$estimate_cic,
+               x_displacement = 0,
+               y0 = productivity_results$conf.low_cic,
+               y1 = productivity_results$conf.high_cic,
+               signif = productivity_results$signif_cic,
+               color = cicada_color,
+               signif_on = TRUE,
+               stars = productivity_results$stars_cic,
+               stars_displacement = 0.1)
   legend("topleft",
          legend = "Cicada",
          pch = 16,
@@ -382,6 +457,16 @@ png(filename = "figures/2026.11.24_maps_producitivty.png",
     adj = 1,
     xpd = TRUE
   )
+  #add N underneath species name
+  text(
+    x = 1:n_sp + .5,
+    y = par("usr")[3] - 0.06 * diff(par("usr")[3:4]), # Position slightly below the x-axis line
+    labels = productivity_results$half_label,
+    cex = 1,
+    srt = 55,                # Tilt angle in degrees
+    adj = 1,                 # Right-align text so the end touches the tick
+    xpd = TRUE               # Allow text to draw outside the plot box
+  )
   abline(h = 0, lty = "dashed", lwd = 1.5)
   abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
   abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
@@ -393,7 +478,10 @@ png(filename = "figures/2026.11.24_maps_producitivty.png",
                y0 = productivity_results$conf.low_temp,
                y1 = productivity_results$conf.high_temp,
                signif = productivity_results$signif_temp,
-               color = temp_color)
+               color = temp_color,
+               signif_on = TRUE,
+               stars = productivity_results$stars_temp,
+               stars_displacement = 0.1)
   # precipitation anomaly
   add_segments(productivity_results,
                y = productivity_results$estimate_precip,
@@ -401,7 +489,10 @@ png(filename = "figures/2026.11.24_maps_producitivty.png",
                y0 = productivity_results$conf.low_precip,
                y1 = productivity_results$conf.high_precip,
                signif = productivity_results$signif_precip,
-               color = precip_color)
+               color = precip_color,
+               signif_on = TRUE,
+               stars = productivity_results$stars_precip,
+               stars_displacement = 0.1)
   legend("topleft",
          legend = c("Temperature Anomaly", "Precipitation Anomaly"),
          pch = 16,
@@ -411,7 +502,7 @@ png(filename = "figures/2026.11.24_maps_producitivty.png",
          horiz = TRUE)
 } 
 dev.off()
-
+}
 
 ################################################################
 #
@@ -419,6 +510,166 @@ dev.off()
 #
 #
 ###########################################################
+
+{
+  n_sp <- nrow(weight_results)
+  xlim_both <- c(1, n_sp + 1)        # same x-range so species line up across panels
+  ylim_top <- c(-3.5,4)   # cicada effect
+  ylim_bot <- c(-1.5, 1.0)   # c_end, temp, precip
+  
+  par(mfrow = c(2, 1))
+  
+  ## ---------- TOP: cicada effect ----------
+  par(mar = c(1, 4.5, 1, 1))
+  plot(y = weight_results$estimate_cic,
+       x = weight_results$sp_id,
+       xlim = xlim_both,
+       ylim = ylim_top,
+       pch = ifelse(weight_results$signif_cic == TRUE, 16, 1),
+       cex = 2,
+       col = cicada_color,
+       xaxt = "n",
+       yaxt = "n",
+       xlab = "",
+       ylab = "Change in Mass (g)",
+       cex.lab = label_cex)
+  axis(1, at = 1:n_sp, labels = FALSE)    # ticks only; labels are on the bottom panel
+  axis(2,
+       at = seq(-3, 4, by = .5),
+       labels = TRUE,
+       las = 1,
+       cex.axis = label_cex)
+  abline(h = 0, lty = "dashed", lwd = 1.5)
+  # dotted lines marking the y-range of the bottom panel
+  abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  add_segments(df = weight_results,
+               y = weight_results$estimate_cic,
+               x_displacement = 0,
+               y0 = weight_results$conf.low_cic,
+               y1 = weight_results$conf.high_cic,
+               signif = weight_results$signif_cic,
+               color = cicada_color,
+               signif_on = FALSE,
+               stars = weight_results$stars_cic,
+               stars_displacement = .5)
+  add_segments(df = weight_results,
+               y = weight_results$estimate_cic_end_interaction,
+               x_displacement = .2,
+               y0 = weight_results$conf.low_cic_end_interaction,
+               y1 = weight_results$conf.high_cic_end_interaction,
+               signif = weight_results$signif_cic_end_interaction,
+               color = cd_color,
+               signif_on = FALSE,
+               stars = weight_results$stars_cic_end_interaction,
+               stars_displacement = .5)
+  legend("topleft",
+         legend = c("Cicada", "Cicada Synchrony"),
+         pch = 16,
+         col = c(cicada_color, cd_color),
+         cex = label_cex,
+         bty = "n")
+  
+  ## ---------- BOTTOM: temperature & precipitation ----------
+  par(mar = c(11, 4.5, 1, 1))
+  plot(x = weight_results$sp_id,
+       y = weight_results$estimate_c_end,
+       type = "n",                         # empty frame; add_segments draws the series
+       xlim = xlim_both,
+       ylim = ylim_bot,
+       xaxt = "n",
+       yaxt = "n",
+       xlab = "",
+       ylab = "Change in Mass (g)",
+       cex.lab = label_cex)
+  axis(1, at = 1:n_sp, labels = FALSE)
+  axis(2,
+       at = seq(-1.5, 1, 0.5),
+       labels = TRUE,
+       las = 1,
+       cex.axis = label_cex)
+  text(
+    x = 1:n_sp,
+    y = par("usr")[3] - 0.03 * diff(par("usr")[3:4]),  # just below the axis
+    labels = productivity_results$Species.Name,
+    cex = label_cex,
+    srt = 55,
+    adj = 1,
+    xpd = TRUE
+  )
+  #add N underneath species name
+  text(
+    x = 1:n_sp + .5,
+    y = par("usr")[3] - 0.03 * diff(par("usr")[3:4]), # Position slightly below the x-axis line
+    labels = productivity_results$half_label,
+    cex = 1,
+    srt = 55,                # Tilt angle in degrees
+    adj = 1,                 # Right-align text so the end touches the tick
+    xpd = TRUE               # Allow text to draw outside the plot box
+  )
+  abline(h = 0, lty = "dashed", lwd = 1.5)
+  abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  
+  # c end
+  add_segments(df = weight_results,
+               y = weight_results$estimate_c_end,
+               x_displacement = 0,
+               y0 = weight_results$conf.low_c_end,
+               y1 = weight_results$conf.high_c_end,
+               signif = weight_results$signif_c_end,
+               color = end_color,
+               signif_on = FALSE,
+               stars = weight_results$stars_c_end,
+               stars_displacement = .2)
+  
+  # temperature anomaly
+  add_segments(df = weight_results,
+               y = weight_results$estimate_temp,
+               x_displacement = .2,
+               y0 = weight_results$conf.low_temp,
+               y1 = weight_results$conf.high_temp,
+               signif = weight_results$signif_temp,
+               color = temp_color,
+               signif_on = FALSE,
+               stars = weight_results$stars_temp,
+               stars_displacement = .2)
+  # precipitation anomaly
+  add_segments(df = weight_results,
+               y = weight_results$estimate_precip,
+               x_displacement = .4,
+               y0 = weight_results$conf.low_precip,
+               y1 = weight_results$conf.high_precip,
+               signif = weight_results$signif_precip,
+               color = precip_color,
+               signif_on = FALSE,
+               stars = weight_results$stars_precip,
+               stars_displacement = .2)
+  # sex difference
+  #add_segments(df = weight_results,
+  #             y = weight_results$estimate_SEXM,
+  #             x_displacement = .6,
+  #             y0 = weight_results$conf.low_SEXM,
+  #             y1 = weight_results$conf.high_SEXM,
+  #             signif = weight_results$signif_SEXM,
+  #             color = sexm_color,
+  #             signif_on = FALSE,
+  #             stars = weight_results$stars_SEXM,
+  #             stars_displacement = .2)
+  legend("topleft",
+         legend = c("Lat. Adjusted DOY", 
+                    "Temperature Anomaly", 
+                    "Precipitation Anomaly"
+                    #"Sex Difference"
+                    ),
+         pch = 16,
+         col = c(end_color, temp_color, precip_color 
+                 #sexm_color
+                 ),
+         cex = label_cex,
+         bty = "n",
+         horiz = TRUE)
+} 
 
 
 pdf(file = "figures/2026.11.12.nestwatch_vioplots.pdf")
