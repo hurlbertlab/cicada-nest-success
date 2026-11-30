@@ -126,6 +126,16 @@ weight_results <- read.csv("model_results/maps_weight_results.csv") |>
          half_label = paste0("n = ", n_noncicada, ", ", n_cicada)
   )
 
+
+weight_table <- weight_results |>
+  mutate(cicada = paste0(round(estimate_cic,2), " +-", round(std_error_cic,2), " t = ", round(t_value_cic,2)),
+         cic_interaction = paste0(round(estimate_cic_end_interaction,2), " +-", round(std_error_cic_end_interaction,2), " t = ", round(t_value_cic_end_interaction,2)),
+         c_end = paste0(round(estimate_c_end,2), " +-", round(std_error_c_end,2), " t = ", round(t_value_c_end,2)),
+         temp = paste0(round(estimate_temp,2), " +-", round(std_error_temp,2),  " t = ", round(t_value_temp,2)),
+         precip = paste0(round(estimate_precip,2), " +-", round(std_error_precip,2), " t = ", round(t_value_precip,2)),
+         sex_difference = paste0(round(estimate_SEXM,2), " +-", round(std_error_SEXM,2), " t = ", round(t_value_SEXM,2))) |>
+  select(Species.Name, half_label, cicada, cic_interaction, c_end, temp, precip, sex_difference) |>
+  write.csv("model_results/weight_table.csv", row.names = FALSE)
 #plot(y = plogis(cicada_results$estimate_Int + cicada_results$estimate_cic),
 #     x = cicada_results$sp_id,
 #     ylim = c(0, 2),
@@ -384,7 +394,7 @@ png(filename = "figures/2026.11.30_maps_producitivty.png",
 {
   n_sp <- nrow(productivity_results)
   xlim_both <- c(0.5, n_sp + 0.5)        # same x-range so species line up across panels
-  ylim_top  <- c(-0.5, 0.9)              # cicada effect
+  ylim_top  <- c(-0.5, 0.8)              # cicada effect
   ylim_bot  <- c(-0.25, 0.4)             # temp & precip effects (smaller scale)
   
   par(mfrow = c(2, 1))
