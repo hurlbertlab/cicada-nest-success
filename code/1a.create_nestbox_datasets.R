@@ -34,7 +34,7 @@ filter_nest_sum <- nestwatch |>
          Lay.Month = as.numeric(str_extract(Lay.Month, "[0-9][0-9]")),
          Fledge.Month = as.numeric(str_extract(Fledge.Month, "[0-9][0-9]"))
          ) |>
-  #filter to nesting between April (month 4) and June (month 6). Periodicial cicadas as a group are done by July, see the time graph on inaturalist: https://www.inaturalist.org/taxa/83854-Magicicada 17k observations in June to 600 observations in July
+  #filter to nesting between April (month 4) and end of July (month 7). Periodicial cicadas as a group are done by July, see the time graph on inaturalist: https://www.inaturalist.org/taxa/83854-Magicicada 17k observations in June to 600 observations in July
   filter(Hatch.Month > 3 & Hatch.Month < 8 |
          Lay.Month > 3 & Lay.Month < 8 |
          Fledge.Month > 3 & Fledge.Month < 8) |>

@@ -123,7 +123,8 @@ weight_results <- read.csv("model_results/maps_weight_results.csv") |>
          label = ifelse(str_detect(Species.Name, "hickadee"),
                         paste0(Species.Name, " n = ", n_noncicada, ", ", n_cicada),
                         paste0(Species.Name, "\n n = ", n_noncicada, ", ", n_cicada)),
-         half_label = paste0("n = ", n_noncicada, ", ", n_cicada)
+         half_label = paste0("n = ", n_noncicada, ", ", n_cicada),
+         perc_gain = ifelse(signif_cic == TRUE, (estimate_cic/estimate_Int)*100, NA)
   )
 
 
@@ -680,6 +681,95 @@ dev.off()
          bty = "n",
          horiz = TRUE)
 } 
+
+#try the weight plot sideways
+png(filename = "figures/2026.12.02._weight_sideways.png",
+    width = 800,
+    height = 600)
+{
+  {
+  ## ---------- what to plot: one entry per panel ----------
+  # term must match your pivoted column suffixes (estimate_<term>, conf.low_<term>, etc.)
+  # optional: add xlim = c(lo, hi) to any entry to override the automatic scale
+  panels <- list(
+    list(term = "cic",                 title = "Cicada\nyear",            color = cicada_color),
+    list(term = "cic_end_interaction", title = "Cicada x\nlat. DOY",      color = cd_color),
+    list(term = "c_end",               title = "Lat. adjusted\nDOY",      color = end_color),
+    list(term = "temp",                title = "Temperature\nanomaly",    color = temp_color),
+    list(term = "precip",              title = "Precipitation\nanomaly",  color = precip_color),
+    list(term = "SEXM",                title = "Sex\n(male)",  color = sexm_color)
+  )
+  panel_widths <- c(2.4, rep(1, length(panels)))   # first = label panel; tweak to taste
+  row_cex <- 0.85                                  # species / N text size
+  
+  ## ---------- setup ----------
+  n_sp      <- nrow(weight_results)
+  rows      <- weight_results$sp_id
+  ylim_sp   <- c(n_sp + 0.5, 0.5)                  # reversed: sp_id 1 at top
+  band_rows <- seq(2, n_sp, by = 2)                # rows that get grey shading
+  sp_labels <- gsub("\\s*\n\\s*", " ", weight_results$Species.Name)  # one-line names
+  
+  layout(matrix(1:(length(panels) + 1), nrow = 1), widths = panel_widths)
+  par(oma = c(3, 0, 0, 0))
+  
+  ## ---------- LABEL PANEL: species name + N ----------
+  par(mar = c(3, 0.5, 3.5, 0.5))                   # same top/bottom as data panels so rows align
+  plot(NA, xlim = c(0, 1), ylim = ylim_sp, xaxs = "i", yaxs = "i",
+       axes = FALSE, xlab = "", ylab = "")
+  rect(par("usr")[1], band_rows - 0.5, par("usr")[2], band_rows + 0.5,
+       col = "grey95", border = NA)
+  nw <- max(strwidth(weight_results$half_label, cex = row_cex))   # width of the N column
+  text(x = 1, y = rows, labels = weight_results$half_label,
+       adj = c(1, 0.5), cex = row_cex)
+  text(x = 1 - nw - 0.04, y = rows, labels = sp_labels,
+       adj = c(1, 0.5), cex = row_cex)
+  text(x = 1, y = 0.3, labels = "n (non-cicada,\ncicada)",
+       adj = c(1, 0), font = 2, cex = 0.9, xpd = TRUE)
+  
+  ## ---------- DATA PANELS ----------
+  for (p in panels) {
+    est   <- weight_results[[paste0("estimate_",  p$term)]]
+    lo    <- weight_results[[paste0("conf.low_",  p$term)]]
+    hi    <- weight_results[[paste0("conf.high_", p$term)]]
+    stars <- weight_results[[paste0("stars_",     p$term)]]
+    
+    # automatic x-limits: cover every CI and zero, plus 5% padding
+    xl <- range(c(0, lo, hi), na.rm = TRUE)
+    xl <- xl + c(-1, 1) * 0.05 * diff(xl)
+    if (!is.null(p$xlim)) xl <- p$xlim
+    
+    par(mar = c(3, 0.5, 3.5, 2.5))                 # right margin holds the stars
+    plot(NA, xlim = xl, ylim = ylim_sp, xaxs = "i", yaxs = "i",
+         axes = FALSE, xlab = "", ylab = "")
+    rect(par("usr")[1], band_rows - 0.5, par("usr")[2], band_rows + 0.5,
+         col = "grey95", border = NA)
+    abline(v = 0, lty = "dashed", lwd = 1.5)
+    
+    # confidence intervals with end caps, then points
+    segments(lo, rows, hi, rows, col = p$color, lwd = 2.5)
+    segments(lo, rows - 0.25, lo, rows + 0.25, col = p$color, lwd = 2.5)
+    segments(hi, rows - 0.25, hi, rows + 0.25, col = p$color, lwd = 2.5)
+    points(est, rows, pch = 16, col = p$color, cex = 1.3)
+    
+    axis(1, at = pretty(xl, n = 4), cex.axis = 0.9)
+    box(col = "grey40")
+    mtext(p$title, side = 3, line = 0.4, font = 2, cex = 0.95, col = p$color)
+    
+    # significance stars in a column just right of the panel
+    if (!is.null(stars)) {
+      text(x = par("usr")[2] + 0.03 * diff(par("usr")[1:2]),
+           y = rows + 0.3,                          # asterisks sit high in their text box
+           labels = ifelse(is.na(stars), "", stars),
+           adj = c(0, 0.5), col = p$color, cex = 1.5, xpd = TRUE)
+    }
+  }
+  
+  mtext("Effect on body mass (g)", side = 1, outer = TRUE, line = 1.5)
+}
+  layout(1); par(oma = c(0, 0, 0, 0))   # reset device
+  }
+dev.off()
+
 
 
 pdf(file = "figures/2026.11.12.nestwatch_vioplots.pdf")

@@ -60,10 +60,10 @@ ggplot() +
                fill = NA, color = "black", size = 0.3) +
   
   # Nestbox points inside cicada areas
-  geom_sf(data = nests_in_cicada, size = 1, aes(color = "NestWatch")) +
+  geom_sf(data = nests_in_cicada, size = 1.3, aes(color = "NestWatch")) +
   
   # MAPS points inside cicada areas
-  geom_sf(data = maps_locations, pch = 17, aes(color = "MAPS")) + 
+  geom_sf(data = maps_locations, pch = 17, size = 1.4, aes(color = "MAPS")) + 
   
   # Map labels
   labs(
@@ -78,7 +78,7 @@ ggplot() +
   # Combined color scale (drives the new legend)
   scale_color_manual(
     values = c("NestWatch"    = "black",
-               "MAPS" = "#238443"), #8BC774 #DD13FF
+               "MAPS" = "#DD13FF"), #DD13FF violet #238443 green #fcba03 orange
     limits = c("NestWatch", "MAPS")
   ) +
   

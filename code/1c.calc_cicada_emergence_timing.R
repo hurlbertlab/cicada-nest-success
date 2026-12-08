@@ -149,7 +149,7 @@ summary(mid_line) #yup, still a very similar line with a different intercept.
 }
 
 text_size = 1.3
-png(filename = "figures/2026.11.30_obs_by_lat.png", 
+png(filename = "figures/2026.12.03_obs_by_lat.png", 
     width = 650,
     height = 400,
     units = "px", 
@@ -174,8 +174,8 @@ polygon(c(polygon_x, rev(polygon_x)),
         border = NA
         )
 legend("topleft",
-       legend = c("2.5th & 97.5th Quartile Bounds",
-                  "50th Quartile"),
+       legend = c("2.5% & 97.5% Bounds",
+                  "Median"),
        lwd = 4,
        lty = c("dashed", "dotted"),
        col = "#619CFF",
