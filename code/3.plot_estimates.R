@@ -102,10 +102,10 @@ weight_results <- read.csv("model_results/maps_weight_results.csv") |>
                           TRUE ~ term),
          Species.Name = case_when(str_detect(Species.Name, "hickadee") == TRUE ~ "Chickadees",
          TRUE ~ Species.Name)) |>
-  mutate(stars = case_when(abs(t_value) < 2 ~ "",
-          abs(t_value) > 3.65 ~ "***",
-          abs(t_value) > 2.75 ~ "**",
-          abs(t_value) > 2 ~ "*") 
+  mutate(stars = case_when(abs(t_value) < 1.96 ~ "",
+                           abs(t_value) > 3.29 ~ "***",
+                           abs(t_value) > 2.57 ~ "**",
+                           abs(t_value) >= 1.96 ~ "*") 
   ) |>
   pivot_wider(
     id_cols = c(Species.Name, formula, n_noncicada, n_cicada), # Keep static columns as single rows
