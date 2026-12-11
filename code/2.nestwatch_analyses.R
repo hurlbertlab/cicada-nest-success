@@ -719,23 +719,70 @@ ttf_filtered <- ttf_filtered |>
   filter(time_to_fledge <= 29)
 table(ttf_filtered$Species.Name, ttf_filtered$time_to_fledge) #
 
- ggplot(ttf_filtered, aes(x = time_to_fledge, fill = as.factor(cicada_year_binary))) +
-       geom_density(alpha = 0.5) +
-       facet_wrap(~ Species.Name, ncol = 1) +
-       scale_fill_manual(values = c("0" = "blue", "1" = "red"),
-                      labels = c("No Cicada", "Cicada")) +
-     labs(
-       #title = "Time to Fledge by Species and Cicada Status",
-                       x = "Time to Fledge (days)",
-                       y = "Density",
-                       fill = "Cicada") +
-      theme_minimal() +
-   annotate(geom = "text",
-            x = 22.5,
-            y = .6,
-            label = "a",
-            color = "red")
+# ggplot(ttf_filtered, aes(x = time_to_fledge, #fill = as.factor(cicada_year_binary))) +
+#       #geom_density(alpha = 0.5) +
+#       geom_density(alpha = 0.4, adjust = 1.5) #+
+#       facet_wrap(~ Species.Name, ncol = 1) +
+#       scale_fill_manual(values = c("0" = #"blue", "1" = "red"),
+#                      labels = c("No Cicada", #"Cicada")) +
+#     labs(
+#       #title = "Time to Fledge by Species and #Cicada Status",
+#                       x = "Time to Fledge #(days)",
+#                       y = "Density",
+#                       fill = "Cicada") +
+#      theme_minimal() +
+#   annotate(geom = "text",
+#            x = 22.5,
+#            y = .6,
+#            label = "a",
+#            color = "red")
 #Haha okay yeah, those basically all the way overlap, no reason to suspect that the presence of cicadas shifts how long it takes these species to fledge.
+ 
+ #Hm, lets plot this as a  histogram instead.
+#saved at w = 550 h = 500
+annotation_data <- data.frame(
+  Species.Name = c("Eastern Bluebird", "Tree Swallow"),
+  label = c("n = 1532, 176", "n = 450, 33"),
+  y_select = c(300, 75)
+)
+ ggplot(
+   ttf_filtered,
+   aes(
+     x = time_to_fledge,
+     fill = factor(cicada_year_binary)
+   )
+ ) +
+   geom_histogram(
+     binwidth = 1,
+     boundary = 0.5,
+     position = "identity",
+     alpha = 1
+   ) +
+   facet_wrap(~ Species.Name, ncol = 1,
+              scales = "free_y") +
+   scale_fill_manual(
+     values = c("0" = "#7F7FFF", "1" = "orange"),
+     breaks = c("0", "1"),
+     labels = c("No Cicada", "Cicada Year")
+   ) +
+   labs(
+     x = "Time to fledge (days)",
+     y = "Number of observations",
+     fill = "Treatment"
+   ) +
+   scale_x_continuous(
+     breaks = scales::breaks_width(2),
+     # Keep a tick at each day, but label every other tick
+     labels = scales::label_number()
+   ) + 
+   theme_minimal() +
+   geom_text(
+     data = annotation_data,
+     aes(x = 24, y = y_select, label = label),
+     inherit.aes = FALSE,
+     vjust = 0,
+     size = 3.5
+   )
  
  glm_ttf_EABL <- lmer(time_to_fledge ~ cicada_year_binary*h_mid + y_anomaly_temp + y_anomaly_precip + Latitude + (1|Year) + (1|brood_ID),
                    data = ttf_filtered[ttf_filtered$Species.Name == "Eastern Bluebird",]
@@ -757,5 +804,20 @@ table(ttf_filtered$Species.Name, ttf_filtered$time_to_fledge) #
       y = ttf_filtered$time_to_fledge[ttf_filtered$Species.Name == "Eastern Bluebird"]#,
      # pch = ttf_filtered$cicada_year_binary
      )
-
  
+ #write results
+ combo <- bind_rows( 
+   broom::tidy(glm_ttf_TS, 
+               conf.int = TRUE) |>
+     mutate(Species.Name = "Tree Swallow"),
+   
+   broom::tidy(glm_ttf_EABL,
+               conf.int = TRUE) |>
+     mutate(Species.Name = "Eastern Bluebird")) |>
+   relocate(Species.Name, .before = term) |>
+   rename(t_statistic = statistic)
+
+ write.csv(combo, "model_results/time_to_fledge.csv", row.names = FALSE)
+ 
+ table(ttf_filtered$cicada_year_binary[ttf_filtered$Species.Name == "Eastern Bluebird"])
+ table(ttf_filtered$cicada_year_binary[ttf_filtered$Species.Name == "Tree Swallow"])
