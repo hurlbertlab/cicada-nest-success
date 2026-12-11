@@ -294,7 +294,7 @@ table(maps_weight$cicada_year_binary)
 #kinda a pretty compelling reason here to jointly model all the species. Even if that becomes like, supplementary data? terns unstoned and all. If all the birds are gaining weight, we might not see the effect within individual species but we might see it ACROSS species....
 
 test <- lme4::lmer(log10(mass_in_g) ~ cicada_year_binary*c_end  + y_anomaly_precip + y_anomaly_temp +  (1|brood_ID) + (1|year) + (1|sp_id),
-     data = maps_weight[is.na(maps_weight$chickadee),])
+     data = maps_weight)
 summary(test)
 a <- broom.mixed::tidy(test,
                   conf.int = TRUE) 
