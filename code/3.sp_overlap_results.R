@@ -252,7 +252,7 @@ for(i in 1:nrow(table)) {
 }
 
 
-table$Species.Name[table$Species.Name == "Black-capped and\n Carolina Chickadee"] = "Chickadee sp."
+#table$Species.Name[table$Species.Name == "Black-capped and\n Carolina Chickadee"] = "Chickadee sp."
 table$Species.Name[table$Species.Name == "Traill's Flycatcher"] = "Willow Flycatcher" #huh. guess its a MAPS holdover
 
 #and now remove the species that only show up in one column

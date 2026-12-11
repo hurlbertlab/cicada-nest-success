@@ -339,7 +339,10 @@ captures <- read.csv("data/MAPS_1992-2018_cicada_region/MAPS_BANDING_capture_dat
   mutate(doy = lubridate::yday(as.Date(DATE)),
          c_start = doy - lat_cicada_start,
          c_mid = doy - lat_cicada_mid,  
-         c_end = doy - lat_cicada_end)
+         c_end = doy - lat_cicada_end) |>
+  #fix SPEC errors/renames
+  mutate(SPEC = case_when(SPEC == "TRFL" ~ "WIFL", 
+                          TRUE ~ SPEC))
 
 
 
