@@ -324,14 +324,15 @@ captures <- read.csv("data/MAPS_1992-2018_cicada_region/MAPS_BANDING_capture_dat
   #and also filter to only records meant to be used in productivity or survivorship analyses
   filter(N %in% c("-")) |>
   #68788/728096, #9.4% of data retained. ---- 330214/728096
-  #combine the chickadees because I did that for the nestwatch data too and they're so ecologically similar ^u^
-  mutate(
-    chickadee = case_when(SPEC == "BCCH" ~ "BCCH", 
-                          SPEC == "CACH" ~ "CACH",
-                          TRUE ~ NA),
-    SPEC = case_when(SPEC == "BCCH" ~ "BCCC", #for black-capped/carolina chickadee
-                          SPEC == "CACH" ~ "BCCC",
-                          TRUE ~ SPEC)) |> #mwhaha. MWHAHAHA
+  #NOT COMBINING THE CHICKADEES NOW
+          #combine the chickadees because I did that for the nestwatch data too and they're so ecologically similar ^u^
+          #mutate(
+          #  chickadee = case_when(SPEC == "BCCH" ~ "BCCH", 
+          #                        SPEC == "CACH" ~ "CACH",
+          #                        TRUE ~ NA),
+          #  SPEC = case_when(SPEC == "BCCH" ~ "BCCC", #for black-capped/carolina chickadee
+          #                        SPEC == "CACH" ~ "BCCC",
+          #                        TRUE ~ SPEC)) |> #mwhaha. MWHAHAHA
   st_drop_geometry() |>
   select(-geometry) |>
   #okay, make a doy...
@@ -395,7 +396,7 @@ n_obser <- summary_captures |>
 
 keep_species <- n_obser |>
   filter(n_a_grt_10 >= 20) |>
-  filter(n_cicada >= 9)
+  filter(n_cicada >= 9) #neat, keeps Carolina Chickadee
 
 
 # I want a bar chart for species where each species has a plot showing both perc_w_y and perc_cicada in two different colors. 
@@ -493,7 +494,7 @@ write.csv(maps_productivity_df, "data/maps_productivity_df.csv", row.names = FAL
 weight <- captures |>
   #what we want is WEIGHT and F (for fat content, which is an ORDINAL variable) and SEX b/c it should be a WEIGHT*SEX .. probably? are female warblers much heavier than males? Anyway! We can account for it. WNG is wing chord, if we want to create a body composition ratio like e.g. this bird is large (mass in grams) for it's wing size. Only some of that gets accounted for with fat content (variable F)
   #look there's so much info in captures, I AM going to trim it down.
-  select(BAND, WEIGHT, `F`, WNG, DATE, LOC:STATION, SPEC, chickadee, AGE, SEX, year:c_end) |>
+  select(BAND, WEIGHT, `F`, WNG, DATE, LOC:STATION, SPEC, AGE, SEX, year:c_end) |>
   left_join(
     (read.csv("data/MAPS_1992-2018_cicada_region/IBP-AOS-list25-birdcode-taxonomy.csv") |>
        select(SPEC, COMMONNAME, SCINAME)),
@@ -505,7 +506,7 @@ weight <- captures |>
          wing_chord = WNG) |>
   mutate(Species.Name = case_when(SPEC == "HOWR" ~ "Northern House Wren",
   #haha okayyyyy when it comes to weight there might be differences in Black-Capped and Carolinas.. so I will alter those later in this pipe so that each species weight is mass compared within it's species mean
-                                  SPEC == "BCCC" ~ "Black-capped and\n Carolina Chickadee",
+                                  #SPEC == "BCCC" ~ "Black-capped and\n Carolina Chickadee",
                                   SPEC == "AMGO" ~ "American Goldfinch",
                                   TRUE ~ Species.Name)#,
   #Species.Name = case_when(chickadee == "BCCH" ~ "Black-capped Chickadee",
@@ -530,21 +531,22 @@ weight <- captures |>
   #remove and observation more than 3 standard deviation different from the mean of the species
   filter(z_from_sp_mean < 3 & z_from_sp_mean > -3) |>
   #193,490 to 192,096
-  #fix chickadees with an anonymous function because I DO want them to be the same species to match all the other analyses, but Black-Capped are just sliiiightly larger on average (1-2g) than Carolina Chickadees
-  mutate(row_id = row_number()) |> #give every row a unique key
-  (\(df) {
-    df |>
-      rows_update(
-        (
-          df |>
-            #filter to chickadee
-            filter(!is.na(chickadee)) |>
-            #subtract mean from the species weights
-            mutate(mass_in_g = mass_in_g - sp_mean_weight)
-        ), 
-        by = "row_id"
-      ) #close left join
-  })() |> #close and execute anonymous function
+  #CHICKADEES NO LONGER COMBINED
+            #fix chickadees with an anonymous function because I DO want them to be the same species to match all the other analyses, but Black-Capped are just sliiiightly larger on average (1-2g) than Carolina Chickadees
+            #mutate(row_id = row_number()) |> #give every row a unique key
+            #(\(df) {
+            #  df |>
+            #    rows_update(
+            #      (
+            #        df |>
+            #          #filter to chickadee
+            #          filter(!is.na(chickadee)) |>
+            #          #subtract mean from the species weights
+            #          mutate(mass_in_g = mass_in_g - sp_mean_weight)
+            #     ), 
+            #     by = "row_id"
+            #    ) #close left join
+            #})() |> #close and execute anonymous function
   #also add in climate data so we can have that for each capture...
   left_join(
     (maps_climate |>

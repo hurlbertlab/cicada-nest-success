@@ -21,28 +21,17 @@
 "Common Yellowthroat","ran_pars","year, var__(Intercept)",0.00424847322412309,NA,NA,NA,NA,NA,NA,6849,500
 "Common Yellowthroat","ran_pars","brood_ID, var__(Intercept)",0.0210410532498315,NA,NA,NA,NA,NA,NA,6849,500
 "Common Yellowthroat","ran_pars","Residual, var__Observation",0.872879433884218,NA,NA,NA,NA,NA,NA,6849,500
-"Black-capped and
- Carolina Chickadee","fixed","(Intercept)",-0.206665162118312,0.230848699213641,-0.895240747824408,-0.659120298454969,0.245789974218345,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","fixed","SEXM",0.530195518029497,0.054366338513416,9.75227562729207,0.423639452571889,0.636751583487106,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","fixed","SEXU",0.264999639016704,0.0495345993141013,5.34978868681926,0.167913608372443,0.362085669660965,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","fixed","cicada_year_binary",-0.0282719774357581,0.0968307287502941,-0.291973196945213,-0.218056718383102,0.161512763511585,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","fixed","c_end",-0.00499310247053198,0.000974753496523835,-5.1224258115907,-0.00690358421752319,-0.00308262072354077,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","fixed","y_anomaly_temp",0.104067817290503,0.0335331565508004,3.1034303953118,0.0383440381629907,0.169791596418015,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","fixed","y_anomaly_precip",0.00400782984591082,0.0174506574394889,0.229666409979577,-0.0301948302420334,0.0382104899338551,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","fixed","cicada_year_binary:c_end",-0.0157637656581065,0.00415207145070589,-3.7966026946445,-0.023901676162727,-0.00762585515348597,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",3213,182
-"Black-capped and
- Carolina Chickadee","ran_pars","year, var__(Intercept)",0.0133974093865452,NA,NA,NA,NA,NA,NA,3213,182
-"Black-capped and
- Carolina Chickadee","ran_pars","brood_ID, var__(Intercept)",0.597428694825242,NA,NA,NA,NA,NA,NA,3213,182
-"Black-capped and
- Carolina Chickadee","ran_pars","Residual, var__Observation",1.29940868085607,NA,NA,NA,NA,NA,NA,3213,182
+"Carolina Chickadee","fixed","(Intercept)",9.39308640702271,0.213140133931637,44.0700033060666,8.97533942085665,9.81083339318876,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","fixed","SEXM",0.442952864510773,0.0655590359160316,6.75654939584697,0.314459515254183,0.571446213767362,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","fixed","SEXU",0.399337526421522,0.0532217849054799,7.50327196148591,0.295024744813843,0.5036503080292,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","fixed","cicada_year_binary",-0.198503902372914,0.11764160866643,-1.68736133943703,-0.429077218442473,0.0320694136966438,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","fixed","c_end",-0.00398794402679888,0.00104988782660381,-3.79844772531475,-0.00604568635474938,-0.00193020169884839,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","fixed","y_anomaly_temp",0.0279809370089533,0.0364315174391662,0.768042040951938,-0.0434235250739553,0.099385399091862,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","fixed","y_anomaly_precip",-0.00847625190639215,0.0181081631285272,-0.46809010092464,-0.0439675994644816,0.0270150956516973,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","fixed","cicada_year_binary:c_end",-0.0135287792626374,0.0048702748720436,-2.7778266356783,-0.0230743426066533,-0.00398321591862155,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",1945,91
+"Carolina Chickadee","ran_pars","year, var__(Intercept)",0.0078380379144105,NA,NA,NA,NA,NA,NA,1945,91
+"Carolina Chickadee","ran_pars","brood_ID, var__(Intercept)",0.364721138828806,NA,NA,NA,NA,NA,NA,1945,91
+"Carolina Chickadee","ran_pars","Residual, var__Observation",0.992274749684119,NA,NA,NA,NA,NA,NA,1945,91
 "Yellow-breasted Chat","fixed","(Intercept)",25.4656023187317,0.135270947773433,188.256257074389,25.2004761329412,25.7307285045222,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",4299,157
 "Yellow-breasted Chat","fixed","SEXM",-0.441226217021571,0.0632081223437365,-6.98053036003994,-0.565111860345696,-0.317340573697446,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",4299,157
 "Yellow-breasted Chat","fixed","SEXU",-0.185999958342905,0.200886101789168,-0.925897594140749,-0.579729482844322,0.207729566158513,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",4299,157
@@ -357,6 +346,16 @@
 "Black-and-white Warbler","fixed","cicada_year_binary:c_end",-0.00301969532469246,0.00722801280428365,-0.41777669830674,-0.0171863401008828,0.0111469494514978,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1119,58
 "Black-and-white Warbler","ran_pars","brood_ID, var__(Intercept)",0.0458153219628356,NA,NA,NA,NA,NA,NA,1119,58
 "Black-and-white Warbler","ran_pars","Residual, var__Observation",1.00114632657241,NA,NA,NA,NA,NA,NA,1119,58
+"Black-capped Chickadee","fixed","(Intercept)",10.9900215197515,0.149937873154616,73.2971682772812,10.69614868845,11.2838943510531,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","fixed","SEXM",0.368771112272762,0.0719010510539611,5.12886956264384,0.227847641756423,0.509694582789101,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","fixed","SEXU",0.0418168766547368,0.0775245328040842,0.539401853093576,-0.110128415559562,0.193762168869036,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","fixed","cicada_year_binary",-0.0625142856289208,0.133007384448177,-0.470006127015286,-0.32320396882522,0.198175397567379,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","fixed","c_end",-0.00134307770261379,0.00155492254232197,-0.863758589934751,-0.00439066988431431,0.00170451447908674,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","fixed","y_anomaly_temp",0.0657731490861605,0.0392686061366568,1.67495502277994,-0.0111919046647754,0.142738202837096,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","fixed","y_anomaly_precip",0.00744505133092974,0.028691040281664,0.259490463149492,-0.0487883543001197,0.0636784569619792,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","fixed","cicada_year_binary:c_end",-0.00769574702653335,0.00620587315180496,-1.24007481917272,-0.0198590348966951,0.00446754084362845,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | brood_ID)",1268,91
+"Black-capped Chickadee","ran_pars","brood_ID, var__(Intercept)",0.18415606620438,NA,NA,NA,NA,NA,NA,1268,91
+"Black-capped Chickadee","ran_pars","Residual, var__Observation",1.04534888854836,NA,NA,NA,NA,NA,NA,1268,91
 "Acadian Flycatcher","fixed","(Intercept)",12.6731179362246,0.0888030482302602,142.710393266727,12.4990671599759,12.8471687124732,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",6167,352
 "Acadian Flycatcher","fixed","SEXM",0.156424225707007,0.0441633130487925,3.54194952571123,0.0698657226934062,0.242982728720608,TRUE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",6167,352
 "Acadian Flycatcher","fixed","SEXU",-0.0242251124977414,0.0296645436212272,-0.816635266905183,-0.0823665496131641,0.0339163246176814,FALSE,"mass_in_g ~ SEX + cicada_year_binary * c_end + y_anomaly_temp +      y_anomaly_precip + (1 | year) + (1 | brood_ID)",6167,352

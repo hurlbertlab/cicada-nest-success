@@ -398,8 +398,8 @@ plot(y = weight_results$signif[weight_results$term == "cicada_year_binary"],
      xlab = "N cicada samples",
      ylab = "Cicada_Year_Binary Significant")
 table(weight_results$signif[weight_results$term == "cicada_year_binary"])
-#alright, 12 species respond to cicadas, 36 don't.
-#wow, I really have 48 species? epic!
+#alright, 12 species respond to cicadas, 37 don't.
+#wow, I really have 49 species? epic!
 
 table(weight_results$signif[weight_results$term == "c_end"])
 #almost all species lose weight over time
@@ -415,4 +415,4 @@ table(weight_results$signif[weight_results$term == "y_anomaly_precip"])
 #most species don't differ depending on precipitation
 
 table(weight_results$signif[weight_results$term == "y_anomaly_temp"])
-#slightly more species differ depending on temperature. 10 vs 38
+#slightly more species differ depending on temperature. 9 vs 40

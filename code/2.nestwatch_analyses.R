@@ -137,11 +137,11 @@ analysis_df <- read.csv("data/nestboxes_w_county+cicada.csv",
   filter(time_to_fledge > 0 & time_to_fledge < 50 | is.na(time_to_fledge),
          pct_fledged >= 0 & pct_fledged <= 1 | is.na(pct_fledged)) |>
   #after = 29,710 records
-  #make chickadees the same species.name, ~80 Black-capped observations per cicada_year.
-  mutate(Species.Name = case_when(
-    str_detect(Species.Name, "Chickadee") ~ "Black-capped and\n Carolina Chickadee",
-    TRUE ~ Species.Name
-  ))  |>
+  #make chickadees the same species.name, ~80 Black-capped observations per cicada_year. -> NOPE. Not doing that anymore. Hold-over from -1,0,1 analysis and just, not needed. They can stand on their own.
+  #mutate(Species.Name = case_when(
+  #  str_detect(Species.Name, "Chickadee") ~ "Black-capped and\n Carolina Chickadee",
+  #  TRUE ~ Species.Name
+  #))  |>
   # select just the info we need, don't need all 46 variables.
   dplyr::select(Attempt.ID, Location.ID, Species.Name, First.Lay.Date:nest_success_tf, BROOD_NAME, MULT_BROOD, ST_CNTY_CODE, cycle, Year, emergence_three, emergence_four, cicada_year:post_emergence) |>
   # calculate nest asynchony with cicada emergence dates
@@ -296,8 +296,8 @@ summary_data <- summary_data |>
 
 # Get the original order of species
 original_order <- unique(summary_data$Species.Name)
-#okay have to do this a bit dif now b/c HOSP has a year with more obs than American Robin
-original_order <- c("Eastern Bluebird", "Tree Swallow", "Northern House Wren", "Black-capped and\n Carolina Chickadee", "Purple Martin", "Carolina Wren", "American Robin", "Prothonotary Warbler")
+#okay have to do this a bit dif now because I want to sort them by n() cicada year samples
+original_order <- c("Eastern Bluebird", "Tree Swallow", "Northern House Wren", "Carolina Chickadee", "Purple Martin", "Carolina Wren", "American Robin", "Black-capped Chickadee", "Prothonotary Warbler")
 
 
 cicada_image = readPNG("figures/cicada_outline.png")
@@ -698,9 +698,9 @@ ttf <- analysis_df |>
          Fledge.Date.Estimated == 0) |>
 # and in this analysis, it's not a pre/post comparison. It's just a cicada vs non-cicada comparison
   dplyr::select(-pre_emergence, -post_emergence)
-table2(ttf$Species.Name, ttf$time_to_fledge) #atch. this still contains some values that I would cut for just being like. an unreasonable amount of time to fledge on either end. which is fine... I can filter those... but it makes me have some caveats about interpretation bc it seems like in general, folks might be bad at reporting accurate values for this. Filtering based on when more than 3 species are represented at that time point.
+table(ttf$Species.Name, ttf$time_to_fledge) #atch. this still contains some values that I would cut for just being like. an unreasonable amount of time to fledge on either end. which is fine... I can filter those... but it makes me have some caveats about interpretation bc it seems like in general, folks might be bad at reporting accurate values for this. Filtering based on when more than 3 species are represented at that time point.
 #hah. However! While some of those bluebird numbers are unreasonable, it does take like purple martin and tree swallow longer to fledge than these other species. Let's filter first just based on removing species that we don't have enough data on anyway (Purple Martin, Carolina Wren, House Sparrow, Prothonotary) and then look again
-table2(ttf$Species.Name, ttf$cicada_year_binary)
+table(ttf$Species.Name, ttf$cicada_year_binary)
 #yup, we only have sufficient data for Eastern Bluebird and Tree Swallows.
 
 ttf_filtered <- ttf |>
@@ -709,7 +709,7 @@ table2(ttf_filtered$Species.Name, ttf_filtered$cicada_year_binary)
 #m. Looking at it based on how many datapoints we have in each group, I wouldn't really want to draw conclusions about American Robin, Black-capped and Carolina Chickadees, or Nothern House Wren. They've all got less than 20 observations in the cicada_year_binary 0 category, and there's just too much variation in fledge dates between nests for me to want to attribute any of that elsewhere unless I wanted to run a model with partial pooling. But a single species model? no way.
 
 ttf_filtered <- ttf_filtered |>
-  filter(!Species.Name %in% c("American Robin", "Black-capped and\n Carolina Chickadee", "Northern House Wren"))
+  filter(!Species.Name %in% c("American Robin", "Black-capped Chickadee", "Carolina Chickadee", "Northern House Wren"))
 table2(ttf_filtered$Species.Name, ttf_filtered$time_to_fledge)
 
 #alright and now remove the kinda impossible times. Basing it on where both species have at least one observation but also, that might be hurting the tree swallow tail since they do seem to take a few days longer than bluebirds. Tree Swallow observations up until day 29 and then there's a gap of obviously incorrect records (41 and 42 days to fledge) so let's cut it there. Bluebirds have enough data I think they'll be okay if there's a couple like, outlier/typo nests.
