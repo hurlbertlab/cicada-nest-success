@@ -78,9 +78,7 @@ weight <- read.csv("model_results/maps_weight_results.csv") |>
                           term == "c_end" ~ "c_end",
                           term == "y_anomaly_precip" ~ "precip",
                           term == "y_anomaly_temp" ~ "temp",
-                          TRUE ~ term),
-         Species.Name = case_when(str_detect(Species.Name, "hickadee") == TRUE ~ "Chickadees",
-                                  TRUE ~ Species.Name)) |>
+                          TRUE ~ term)) |>
   mutate(stars = case_when(abs(t_value) < 1.6 ~ "",
                            abs(t_value) > 3.29 ~ "***",
                            abs(t_value) > 2.57 ~ "**",
@@ -323,30 +321,39 @@ ggplot(table_matrix, aes(x = variable, y = Species.Name, fill = hypothesis_agree
   geom_tile(color = "white") +
   scale_fill_gradient2(
     low = "#7F7FFF",   # green at 0
-    mid = "white",     # white at 0.5
+    mid = "white",     # white at 0.5 #d4f6fc for light blue
     high = "orange",  # purple at 1
     midpoint = 0.5,
     limits = c(0, 1),
     labels = scales::label_percent(),
-    name = "Proportion\nAgreement"
+    name = "Proportion\nAgreement\nwith\nHypothesis"
   ) +
   labs(x = "Variable", y = "Species") +
   #theme_minimal() +
   theme(
     axis.text.x = element_text(angle = 45, hjust = 1),
-    panel.grid = element_blank()
+    panel.grid = element_blank(),
+    panel.background = element_rect(fill = "grey90"),
+    #rescale text
+    axis.text = element_text(size = 13, color = "black"),
+    axis.title = element_text(size = 13)
   ) + 
   scale_x_discrete(labels = c(
     nest_success     = "Nest Success",
-    nest_success_cic = "Nest Success Cicada Year",
+    nest_success_cic = "Nest Success ✕ Relative Timing",
     ttf              = "Time to Fledge",
-    prod             = "Productivity",
+    prod             = "Reproductive Productivity",
     weight           = "Weight",
-    weight_cic       = "Weight Cicada Year"
+    weight_cic       = "Weight ✕ Relative Timing"
   )) +
   geom_text(aes(label = stars),
             color = "black", 
             size = 3.5,
             nudge_y = -0.1,
-            na.rm = TRUE)
-  
+            na.rm = TRUE) +
+  geom_hline(yintercept = c(seq(0.5, 52.5, 1)),
+             col = "black") +
+  geom_vline(xintercept = c(seq(0.5, 6.5, 1)),
+             col = "black")
+
+#save at h = 900 w = 725

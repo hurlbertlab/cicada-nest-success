@@ -88,7 +88,9 @@ productivity_results <- read.csv("model_results/maps_gaussian_results.csv") |>
                         paste0(Species.Name, "\n n = ", n_noncicada, ", ", n_cicada)),
          half_label = paste0("n = ", n_noncicada, ", ", n_cicada)
          )|>
-  ungroup()
+  ungroup() |>
+  arrange(desc(estimate_cic)) |>
+  mutate(sp_id = row_number()) 
 
 
 weight_results <- read.csv("model_results/maps_weight_results.csv") |>
@@ -125,7 +127,9 @@ weight_results <- read.csv("model_results/maps_weight_results.csv") |>
                         paste0(Species.Name, "\n n = ", n_noncicada, ", ", n_cicada)),
          half_label = paste0("n = ", n_noncicada, ", ", n_cicada),
          perc_gain = ifelse(signif_cic == TRUE, (estimate_cic/estimate_Int)*100, NA)
-  )
+  ) |>
+  arrange(desc(estimate_cic)) |>
+  mutate(sp_id = row_number())
 
 
 weight_table <- weight_results |>
@@ -188,15 +192,16 @@ cicada_summary <- nestwatch_df |>
 #
 ######################################
 {
-  png(filename = "figures/2026.11.30_nestwatch_all_log_odds.png",
+  png(filename = "figures/2026.12.14_nestwatch_all_log_odds.png",
     width = 820,
     height = 550)
 {
-  par(mar = c(10, 4, 1, 1),
+  par(mar = c(11.2, 4, 1, 1),
       mfrow = c(1, 2))
   plot(y = cicada_results$estimate_cic, #log odds ratio
        x = cicada_results$sp_id,
-       ylim = c(-0.5, 2.8),
+       ylim = c(-1, 2.8),
+       xlim = c(0.5, 9.6),
        pch = ifelse(cicada_results$signif_cic == TRUE, 16, 1),
        cex = 2,
        col = cicada_color,
@@ -205,14 +210,14 @@ cicada_summary <- nestwatch_df |>
        xlab = "",
        ylab = "Log Odds Ratio Effect on Nest Success",
        cex.lab = label_cex)
-  axis(1, at = c(1:8), labels = FALSE) #need to tilt labels
+  axis(1, at = c(1:9), labels = FALSE) #need to tilt labels
   axis(2, 
-       at = c(-0.5, 0, 0.5, 1.0, 1.5, 2.0, 2.5),
+       at = c(seq(-1, 2.5, .5)),
        labels = TRUE,
        las = 1,
        cex.axis = label_cex)
   text(
-    x = 1:8,
+    x = 1:9,
     y = par("usr")[3] - .15, # Position slightly below the x-axis line
     labels = cicada_results$Species.Name,
     cex = label_cex,
@@ -222,7 +227,7 @@ cicada_summary <- nestwatch_df |>
   )
   #add N underneath species name
   text(
-    x = c(1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5),
+    x = c(seq(1.5, 9.5, 1)),
     y = par("usr")[3] - .15, # Position slightly below the x-axis line
     labels = cicada_results$half_label,
     cex = 1,
@@ -231,8 +236,8 @@ cicada_summary <- nestwatch_df |>
     xpd = TRUE               # Allow text to draw outside the plot box
   )
   abline(h = 0, lty = "dashed", lwd = 1.5)
-  abline(h = -0.3, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
-  abline(h = 0.47, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  abline(h = -0.08, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  abline(h = 0.08, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
 #  segments(y0 = cicada_results$conf.low_cic, 
 #           y1 = cicada_results$conf.high_cic,
 #           x0 = cicada_results$sp_id,
@@ -249,22 +254,67 @@ cicada_summary <- nestwatch_df |>
                signif = cicada_results$signif_cic,
                stars = cicada_results$stars_cic,
                stars_displacement = .5)
+  legend("topleft",
+         legend = c("Cicada Year"),
+         #pch = 16,
+         fill = c(cicada_color),
+         cex = label_cex,
+         bty = "n")
   #hm, all the other effects are on a very different scale. Need 2 plots.
   #but, effects of cicada*h_mid are so so so small they would need another plot over again. Let's plot them with the cicada results b/c that's like, is there an effect of syncrhony w cicadas?
+  # we're going to add the cicada X timing on a second y axis.
+  #par(new = TRUE)
+  plot(y = cicada_results$`estimate_cic:h_mid`, #log odds ratio
+       x = cicada_results$sp_id,
+       ylim = c(-0.08, 0.08),
+       type = "n",
+       xaxt = "n",
+       yaxt = "n",
+       xlab = "",
+       ylab = "",
+       cex.lab = label_cex)
+  axis(2,
+       at = c(seq(-0.08, 0.08, .02)),
+       labels = TRUE,
+       las = 1,
+       cex.axis = label_cex)
+  axis(1, at = c(1:9), labels = FALSE) #need to tilt labels
+  text(
+    x = 1:9,
+    y = par("usr")[3] - .006, # Position slightly below the x-axis line
+    labels = cicada_results$Species.Name,
+    cex = label_cex,
+    srt = 55,                # Tilt angle in degrees
+    adj = 1,                 # Right-align text so the end touches the tick
+    xpd = TRUE               # Allow text to draw outside the plot box
+  )
+  #add N underneath species name
+  text(
+    x = c(seq(1.5, 9.5, 1)),
+    y = par("usr")[3] - .005, # Position slightly below the x-axis line
+    labels = cicada_results$half_label,
+    cex = 1,
+    srt = 55,                # Tilt angle in degrees
+    adj = 1,                 # Right-align text so the end touches the tick
+    xpd = TRUE               # Allow text to draw outside the plot box
+  )
+  abline(h = 0, lty = "dashed", lwd = 1.5)
+  abline(h = -0.08, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  abline(h = 0.08, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
   add_segments(df = cicada_results, 
                y = cicada_results$`estimate_cic:h_mid`,
-               x_displacement = 0.2,
+               x_displacement = 0,
                y0 = cicada_results$`conf.low_cic:h_mid`,
                y1 = cicada_results$`conf.high_cic:h_mid`,
                signif = cicada_results$`signif_cic:h_mid`,
                color = cd_color,
                stars = cicada_results$`stars_cic:h_mid`,
-               stars_displacement = .5)
+               stars_displacement = .02)
   legend("topleft",
-         legend = c("Cicada", 
-                    "Cicada Synchrony"),
-         pch = 16,
-         col = c(cicada_color, 
+         legend = c( 
+                    "Cicada Year ✕ Relative Timing"),
+         #pch = 16,
+         fill = c( 
                  cd_color),
          cex = label_cex,
          bty = "n")
@@ -274,103 +324,100 @@ cicada_summary <- nestwatch_df |>
   y_neg_left <- grconvertY(-0.3,     from = "user", to = "ndc")
   y_pos_left <- grconvertY(0.47,     from = "user", to = "ndc")
   
-  plot(x = cicada_results$sp_id,
-       y = cicada_results$estimate_h_mid,
-       col = doy_color,
-       pch = ifelse(cicada_results$signif_h_mid == TRUE, 16, 1),
-       cex = 2,
-       xaxt = "n",
-       yaxt = "n",
-       xlab = "",
-       ylab = "",
-       ylim = c(-0.3, 0.45),
-       xlim = c(1, nrow(cicada_results)+.8))
-  axis(1, at = c(1:8), labels = FALSE) 
-  axis(2, 
-       at = c(-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4),
-       labels = TRUE,
-       las = 1,
-       cex.axis = label_cex)
-  text(
-    x = 1:8,
-    y = par("usr")[3] - .03, # Position slightly below the x-axis line
-    labels = cicada_results$Species.Name,
-    cex = label_cex,
-    srt = 55,                # Tilt angle in degrees
-    adj = 1,                 # Right-align text so the end touches the tick
-    xpd = TRUE               # Allow text to draw outside the plot box
-  )
-  #add N underneath species name
-  text(
-    x = c(1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5),
-    y = par("usr")[3] - .03, # Position slightly below the x-axis line
-    labels = cicada_results$half_label,
-    cex = 1,
-    srt = 55,                # Tilt angle in degrees
-    adj = 1,                 # Right-align text so the end touches the tick
-    xpd = TRUE               # Allow text to draw outside the plot box
-  )
-  abline(h = 0, lty = "dashed", lwd = 1.5)
-  abline(h = -0.3, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
-  abline(h = 0.47, lty = "dotted", lwd = 1.5, col = dotted_abline_color)
-  add_segments(cicada_results,
-               y = cicada_results$estimate_h_mid,
-               x_displacement = 0,
-               y0 = cicada_results$conf.low_h_mid,
-               y1 = cicada_results$conf.high_h_mid,
-               signif = cicada_results$signif_h_mid,
-               color = doy_color,
-               stars = cicada_results$stars_h_mid,
-               stars_displacement = 0.2)
-  #add temp
-  add_segments(cicada_results,
-               y = cicada_results$estimate_y_anomaly_temp,
-               x_displacement = +.25,
-               y0 = cicada_results$conf.low_y_anomaly_temp,
-               y1 = cicada_results$conf.high_y_anomaly_temp,
-               signif = cicada_results$signif_y_anomaly_temp,
-               color = temp_color,
-               stars = cicada_results$stars_y_anomaly_temp,
-               stars_displacement = 0.15)
-  #add precip
-  add_segments(cicada_results,
-               y = cicada_results$estimate_y_anomaly_precip,
-               x_displacement = +.5,
-               y0 = cicada_results$conf.low_y_anomaly_precip,
-               y1 = cicada_results$conf.high_y_anomaly_precip,
-               signif = cicada_results$signif_y_anomaly_precip,
-               color = precip_color,
-               stars = cicada_results$stars_y_anomaly_precip,
-               stars_displacement = 0.15)
-  #legend
-  legend("topleft",
-         legend = c("Lat. adjusted DOY", 
-                    "Temperature Anomaly",
-                    "Precipitation Anomaly"),
-         pch = 16,
-         col = c(doy_color, 
-                 temp_color,
-                 precip_color),
-         cex = label_cex,
-         bty = "n"
-  )
+  # plot(x = cicada_results$sp_id,
+  #      y = cicada_results$estimate_h_mid,
+  #      col = doy_color,
+  #      pch = ifelse(cicada_results$signif_h_mid == TRUE, 16, 1),
+  #      cex = 2,
+  #      xaxt = "n",
+  #      yaxt = "n",
+  #      xlab = "",
+  #      ylab = "",
+  #      ylim = c(-0.3, 0.45),
+  #      xlim = c(1, nrow(cicada_results)+.8))
+  # axis(1, at = c(1:8), labels = FALSE) 
+  # axis(2, 
+  #      at = c(-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3, 0.4),
+  #      labels = TRUE,
+  #      las = 1,
+  #      cex.axis = label_cex)
+  # text(
+  #   x = 1:8,
+  #   y = par("usr")[3] - .03, # Position slightly below the x-axis line
+  #   labels = cicada_results$Species.Name,
+  #   cex = label_cex,
+  #   srt = 55,                # Tilt angle in degrees
+  #   adj = 1,                 # Right-align text so the end touches the tick
+  #   xpd = TRUE               # Allow text to draw outside the plot box
+  # )
+  # #add N underneath species name
+  # text(
+  #   x = c(1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5),
+  #   y = par("usr")[3] - .03, # Position slightly below the x-axis line
+  #   labels = cicada_results$half_label,
+  #   cex = 1,
+  #   srt = 55,                # Tilt angle in degrees
+  #   adj = 1,                 # Right-align text so the end touches the tick
+  #   xpd = TRUE               # Allow text to draw outside the plot box
+  # )
+  # add_segments(cicada_results,
+  #              y = cicada_results$estimate_h_mid,
+  #              x_displacement = 0,
+  #              y0 = cicada_results$conf.low_h_mid,
+  #              y1 = cicada_results$conf.high_h_mid,
+  #              signif = cicada_results$signif_h_mid,
+  #              color = doy_color,
+  #              stars = cicada_results$stars_h_mid,
+  #              stars_displacement = 0.2)
+  # #add temp
+  # add_segments(cicada_results,
+  #              y = cicada_results$estimate_y_anomaly_temp,
+  #              x_displacement = +.25,
+  #              y0 = cicada_results$conf.low_y_anomaly_temp,
+  #              y1 = cicada_results$conf.high_y_anomaly_temp,
+  #              signif = cicada_results$signif_y_anomaly_temp,
+  #              color = temp_color,
+  #              stars = cicada_results$stars_y_anomaly_temp,
+  #              stars_displacement = 0.15)
+  # #add precip
+  # add_segments(cicada_results,
+  #              y = cicada_results$estimate_y_anomaly_precip,
+  #              x_displacement = +.5,
+  #              y0 = cicada_results$conf.low_y_anomaly_precip,
+  #              y1 = cicada_results$conf.high_y_anomaly_precip,
+  #              signif = cicada_results$signif_y_anomaly_precip,
+  #              color = precip_color,
+  #              stars = cicada_results$stars_y_anomaly_precip,
+  #              stars_displacement = 0.15)
+  # #legend
+  # legend("topleft",
+  #        legend = c("Lat. adjusted DOY", 
+  #                   "Temperature Anomaly",
+  #                   "Precipitation Anomaly"),
+  #        pch = 16,
+  #        col = c(doy_color, 
+  #                temp_color,
+  #                precip_color),
+  #        cex = label_cex,
+  #        bty = "n"
+  #)
   # Exact NDC coordinates of the right plot's left edge, and the two ablines
-  usr_R <- par("usr")
-  x_start_right <- grconvertX(usr_R[1], from = "user", to = "ndc")
-  y_neg_right   <- grconvertY(-0.3,     from = "user", to = "ndc")
-  y_pos_right   <- grconvertY(0.47,     from = "user", to = "ndc")
-  
+   usr_R <- par("usr")
+   x_start_right <- grconvertX(usr_R[1], from = "user", to = "ndc")
+   y_neg_right   <- grconvertY(-0.3,     from = "user", to = "ndc")
+   y_pos_right   <- grconvertY(0.47,     from = "user", to = "ndc")
+
   # Transparent overlay whose user coordinates = NDC exactly (0-1, no padding)
   par(new = TRUE, fig = c(0, 1, 0, 1), mar = c(0, 0, 0, 0), oma = c(0, 0, 0, 0))
   plot(0, 0, type = "n", axes = FALSE, xlab = "", ylab = "",
        xlim = c(0, 1), ylim = c(0, 1),
        xaxs = "i", yaxs = "i")   # <-- no 4% padding
-  
+
   # Connect the ends of the ablines between the two plots
   segments(x0 = x_end_left, y0 = y_pos_left,
            x1 = x_start_right, y1 = y_pos_right,
            lty = 3, col = dotted_abline_color, lwd = 1.5)
-  
+
   segments(x0 = x_end_left, y0 = y_neg_left,
            x1 = x_start_right, y1 = y_neg_right,
            lty = 3, col = dotted_abline_color, lwd = 1.5)
@@ -389,19 +436,21 @@ dev.off()
 #
 #################################
 {
-png(filename = "figures/2026.11.30_maps_producitivty.png",
+png(filename = "figures/2026.12.14_maps_producitivty.png",
     width = 800,
-    height = 800)
+    height = 550)
 {
+  options(scipen = 999)
   n_sp <- nrow(productivity_results)
   xlim_both <- c(0.5, n_sp + 0.5)        # same x-range so species line up across panels
-  ylim_top  <- c(-0.5, 0.8)              # cicada effect
+  ylim_top  <- c(-0.6, 1.1)              # cicada effect
   ylim_bot  <- c(-0.25, 0.4)             # temp & precip effects (smaller scale)
   
-  par(mfrow = c(2, 1))
+  #par(mfrow = c(2, 1))
   
   ## ---------- TOP: cicada effect ----------
-  par(mar = c(1, 4.5, 1, 1))
+  par(mar = c(11, 4.5, 1, 1),
+      mgp = c(3.5, 0.5, 0)) #mpg 2nd number is how far out to push axis labels
   plot(y = productivity_results$estimate_cic,
        x = productivity_results$sp_id,
        xlim = xlim_both,
@@ -412,18 +461,18 @@ png(filename = "figures/2026.11.30_maps_producitivty.png",
        xaxt = "n",
        yaxt = "n",
        xlab = "",
-       ylab = "Effect on Productivity",
+       ylab = "Change in Productivity (n Young / n Adults)",
        cex.lab = label_cex)
   axis(1, at = 1:n_sp, labels = FALSE)    # ticks only; labels are on the bottom panel
   axis(2,
-       at = seq(-0.5, 0.9, by = 0.1),
-       labels = TRUE,
+       at = seq(-.6, 1.2, by = 0.2),
+       labels = c("-60%", "-40%", "-20%", "0", "20%", "40%", "60%", "80%", "100%", "120%"),
        las = 1,
        cex.axis = label_cex)
   abline(h = 0, lty = "dashed", lwd = 1.5)
   # dotted lines marking the y-range of the bottom panel
-  abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
-  abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  #abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  #abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
   add_segments(df = productivity_results,
                y = productivity_results$estimate_cic,
                x_displacement = 0,
@@ -431,34 +480,16 @@ png(filename = "figures/2026.11.30_maps_producitivty.png",
                y1 = productivity_results$conf.high_cic,
                signif = productivity_results$signif_cic,
                color = cicada_color,
-               signif_on = TRUE,
+               signif_on = FALSE,
                stars = productivity_results$stars_cic,
                stars_displacement = 0.1)
-  legend("topleft",
-         legend = "Cicada",
-         pch = 16,
-         col = cicada_color,
+  legend("topright",
+         legend = "Cicada Year",
+         #pch = 16,
+         fill = cicada_color,
          cex = label_cex,
          bty = "n")
-  
-  ## ---------- BOTTOM: temperature & precipitation ----------
-  par(mar = c(11, 4.5, 1, 1))
-  plot(x = productivity_results$sp_id,
-       y = productivity_results$estimate_temp,
-       type = "n",                         # empty frame; add_segments draws the series
-       xlim = xlim_both,
-       ylim = ylim_bot,
-       xaxt = "n",
-       yaxt = "n",
-       xlab = "",
-       ylab = "Effect on Productivity",
-       cex.lab = label_cex)
-  axis(1, at = 1:n_sp, labels = FALSE)
-  axis(2,
-       at = seq(-0.2, 0.4, by = 0.1),
-       labels = TRUE,
-       las = 1,
-       cex.axis = label_cex)
+  #add species names
   text(
     x = 1:n_sp,
     y = par("usr")[3] - 0.06 * diff(par("usr")[3:4]),  # just below the axis
@@ -478,39 +509,77 @@ png(filename = "figures/2026.11.30_maps_producitivty.png",
     adj = 1,                 # Right-align text so the end touches the tick
     xpd = TRUE               # Allow text to draw outside the plot box
   )
-  abline(h = 0, lty = "dashed", lwd = 1.5)
-  abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
-  abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
   
-  # temperature anomaly
-  add_segments(productivity_results,
-               y = productivity_results$estimate_temp,
-               x_displacement = 0,
-               y0 = productivity_results$conf.low_temp,
-               y1 = productivity_results$conf.high_temp,
-               signif = productivity_results$signif_temp,
-               color = temp_color,
-               signif_on = TRUE,
-               stars = productivity_results$stars_temp,
-               stars_displacement = 0.1)
-  # precipitation anomaly
-  add_segments(productivity_results,
-               y = productivity_results$estimate_precip,
-               x_displacement = +0.25,
-               y0 = productivity_results$conf.low_precip,
-               y1 = productivity_results$conf.high_precip,
-               signif = productivity_results$signif_precip,
-               color = precip_color,
-               signif_on = TRUE,
-               stars = productivity_results$stars_precip,
-               stars_displacement = 0.1)
-  legend("topleft",
-         legend = c("Temperature Anomaly", "Precipitation Anomaly"),
-         pch = 16,
-         col = c(temp_color, precip_color),
-         cex = label_cex,
-         bty = "n",
-         horiz = TRUE)
+  # ## ---------- BOTTOM: temperature & precipitation ----------
+  # par(mar = c(11, 4.5, 1, 1))
+  # plot(x = productivity_results$sp_id,
+  #      y = productivity_results$estimate_temp,
+  #      type = "n",                         # empty frame; add_segments draws the series
+  #      xlim = xlim_both,
+  #      ylim = ylim_bot,
+  #      xaxt = "n",
+  #      yaxt = "n",
+  #      xlab = "",
+  #      ylab = "Effect on Productivity",
+  #      cex.lab = label_cex)
+  # axis(1, at = 1:n_sp, labels = FALSE)
+  # axis(2,
+  #      at = seq(-0.2, 0.4, by = 0.1),
+  #      labels = TRUE,
+  #      las = 1,
+  #      cex.axis = label_cex)
+  # text(
+  #   x = 1:n_sp,
+  #   y = par("usr")[3] - 0.06 * diff(par("usr")[3:4]),  # just below the axis
+  #   labels = productivity_results$Species.Name,
+  #   cex = label_cex,
+  #   srt = 55,
+  #   adj = 1,
+  #   xpd = TRUE
+  # )
+  # #add N underneath species name
+  # text(
+  #   x = 1:n_sp + .5,
+  #   y = par("usr")[3] - 0.06 * diff(par("usr")[3:4]), # Position slightly below the x-axis line
+  #   labels = productivity_results$half_label,
+  #   cex = 1,
+  #   srt = 55,                # Tilt angle in degrees
+  #   adj = 1,                 # Right-align text so the end touches the tick
+  #   xpd = TRUE               # Allow text to draw outside the plot box
+  # )
+  # abline(h = 0, lty = "dashed", lwd = 1.5)
+  # abline(h = ylim_bot[1], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  # abline(h = ylim_bot[2], lty = "dotted", lwd = 1.5, col = dotted_abline_color)
+  # 
+  # # temperature anomaly
+  # add_segments(productivity_results,
+  #              y = productivity_results$estimate_temp,
+  #              x_displacement = 0,
+  #              y0 = productivity_results$conf.low_temp,
+  #              y1 = productivity_results$conf.high_temp,
+  #              signif = productivity_results$signif_temp,
+  #              color = temp_color,
+  #              signif_on = TRUE,
+  #              stars = productivity_results$stars_temp,
+  #              stars_displacement = 0.1)
+  # # precipitation anomaly
+  # add_segments(productivity_results,
+  #              y = productivity_results$estimate_precip,
+  #              x_displacement = +0.25,
+  #              y0 = productivity_results$conf.low_precip,
+  #              y1 = productivity_results$conf.high_precip,
+  #              signif = productivity_results$signif_precip,
+  #              color = precip_color,
+  #              signif_on = TRUE,
+  #              stars = productivity_results$stars_precip,
+  #              stars_displacement = 0.1)
+  # legend("topleft",
+  #        legend = c("Temperature Anomaly", "Precipitation Anomaly"),
+  #        pch = 16,
+  #        col = c(temp_color, precip_color),
+  #        cex = label_cex,
+  #        bty = "n",
+  #        horiz = TRUE)
 } 
 dev.off()
 }
@@ -687,87 +756,8 @@ png(filename = "figures/2026.12.02._weight_sideways.png",
     width = 800,
     height = 600)
 {
-  {
-  ## ---------- what to plot: one entry per panel ----------
-  # term must match your pivoted column suffixes (estimate_<term>, conf.low_<term>, etc.)
-  # optional: add xlim = c(lo, hi) to any entry to override the automatic scale
-  panels <- list(
-    list(term = "cic",                 title = "Cicada\nyear",            color = cicada_color),
-    list(term = "cic_end_interaction", title = "Cicada x\nlat. DOY",      color = cd_color),
-    list(term = "c_end",               title = "Lat. adjusted\nDOY",      color = end_color),
-    list(term = "temp",                title = "Temperature\nanomaly",    color = temp_color),
-    list(term = "precip",              title = "Precipitation\nanomaly",  color = precip_color),
-    list(term = "SEXM",                title = "Sex\n(male)",  color = sexm_color)
-  )
-  panel_widths <- c(2.4, rep(1, length(panels)))   # first = label panel; tweak to taste
-  row_cex <- 0.85                                  # species / N text size
   
-  ## ---------- setup ----------
-  n_sp      <- nrow(weight_results)
-  rows      <- weight_results$sp_id
-  ylim_sp   <- c(n_sp + 0.5, 0.5)                  # reversed: sp_id 1 at top
-  band_rows <- seq(2, n_sp, by = 2)                # rows that get grey shading
-  sp_labels <- gsub("\\s*\n\\s*", " ", weight_results$Species.Name)  # one-line names
-  
-  layout(matrix(1:(length(panels) + 1), nrow = 1), widths = panel_widths)
-  par(oma = c(3, 0, 0, 0))
-  
-  ## ---------- LABEL PANEL: species name + N ----------
-  par(mar = c(3, 0.5, 3.5, 0.5))                   # same top/bottom as data panels so rows align
-  plot(NA, xlim = c(0, 1), ylim = ylim_sp, xaxs = "i", yaxs = "i",
-       axes = FALSE, xlab = "", ylab = "")
-  rect(par("usr")[1], band_rows - 0.5, par("usr")[2], band_rows + 0.5,
-       col = "grey95", border = NA)
-  nw <- max(strwidth(weight_results$half_label, cex = row_cex))   # width of the N column
-  text(x = 1, y = rows, labels = weight_results$half_label,
-       adj = c(1, 0.5), cex = row_cex)
-  text(x = 1 - nw - 0.04, y = rows, labels = sp_labels,
-       adj = c(1, 0.5), cex = row_cex)
-  text(x = 1, y = 0.3, labels = "n (non-cicada,\ncicada)",
-       adj = c(1, 0), font = 2, cex = 0.9, xpd = TRUE)
-  
-  ## ---------- DATA PANELS ----------
-  for (p in panels) {
-    est   <- weight_results[[paste0("estimate_",  p$term)]]
-    lo    <- weight_results[[paste0("conf.low_",  p$term)]]
-    hi    <- weight_results[[paste0("conf.high_", p$term)]]
-    stars <- weight_results[[paste0("stars_",     p$term)]]
-    
-    # automatic x-limits: cover every CI and zero, plus 5% padding
-    xl <- range(c(0, lo, hi), na.rm = TRUE)
-    xl <- xl + c(-1, 1) * 0.05 * diff(xl)
-    if (!is.null(p$xlim)) xl <- p$xlim
-    
-    par(mar = c(3, 0.5, 3.5, 2.5))                 # right margin holds the stars
-    plot(NA, xlim = xl, ylim = ylim_sp, xaxs = "i", yaxs = "i",
-         axes = FALSE, xlab = "", ylab = "")
-    rect(par("usr")[1], band_rows - 0.5, par("usr")[2], band_rows + 0.5,
-         col = "grey95", border = NA)
-    abline(v = 0, lty = "dashed", lwd = 1.5)
-    
-    # confidence intervals with end caps, then points
-    segments(lo, rows, hi, rows, col = p$color, lwd = 2.5)
-    segments(lo, rows - 0.25, lo, rows + 0.25, col = p$color, lwd = 2.5)
-    segments(hi, rows - 0.25, hi, rows + 0.25, col = p$color, lwd = 2.5)
-    points(est, rows, pch = 16, col = p$color, cex = 1.3)
-    
-    axis(1, at = pretty(xl, n = 4), cex.axis = 0.9)
-    box(col = "grey40")
-    mtext(p$title, side = 3, line = 0.4, font = 2, cex = 0.95, col = p$color)
-    
-    # significance stars in a column just right of the panel
-    if (!is.null(stars)) {
-      text(x = par("usr")[2] + 0.03 * diff(par("usr")[1:2]),
-           y = rows + 0.3,                          # asterisks sit high in their text box
-           labels = ifelse(is.na(stars), "", stars),
-           adj = c(0, 0.5), col = p$color, cex = 1.5, xpd = TRUE)
-    }
-  }
-  
-  mtext("Effect on body mass (g)", side = 1, outer = TRUE, line = 1.5)
 }
-  layout(1); par(oma = c(0, 0, 0, 0))   # reset device
-  }
 dev.off()
 
 
