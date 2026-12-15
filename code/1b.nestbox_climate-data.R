@@ -248,7 +248,7 @@ for(i in 1:length(daymet_data_files)) {
 climate_data <- bind_rows(climatedata_list) |>
   #and we just want to make sure there aren't any duplicates, which there could be 'cause we've run this a few times by now. 
   group_by(year, site) |>
-  distinct(.keep_all = TRUE) |>
+  distinct(year, site, .keep_all = TRUE) |>
   ungroup()
 
 statuser::table2(climate_data$year)
@@ -283,7 +283,7 @@ climate_data <- climate_data |>
   mutate(n_years = n()) %>%
   ungroup() %>%
   group_by(Location.ID, Year) %>%
-  distinct(.keep_all = TRUE) %>%
+  distinct(Location.ID, Year, .keep_all = TRUE) %>%
   ungroup()
 
 

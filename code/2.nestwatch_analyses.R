@@ -29,7 +29,9 @@ source("code/2.functions.R")
 options(scipen=999)
 
 # Read in location.ID climate data
-climate_data<- read.csv("data/filtered_climate_data.csv")
+climate_data<- read.csv("data/filtered_climate_data.csv") |>
+  #and just in case some climate locations have been duplicated because we've run that climate code a lot..
+  distinct(Year, Location.ID, .keep_all = TRUE)
 # Read in the cicada emergence data
 cicada_bounds <- read.csv("data/cicada_bounds_latitude_by_j_date.csv")
 
@@ -716,8 +718,16 @@ table2(ttf_filtered$Species.Name, ttf_filtered$time_to_fledge)
 
 ttf_filtered <- ttf_filtered |>
   filter(time_to_fledge >= 13) |>
-  filter(time_to_fledge <= 29)
-table(ttf_filtered$Species.Name, ttf_filtered$time_to_fledge) #
+  filter(time_to_fledge <= 29) |>
+  group_by(Species.Name) |>
+  mutate(sp_average = mean(time_to_fledge),
+         sp_sd = sd(time_to_fledge)) |>
+  ungroup() |>
+  mutate(abs_z = abs((time_to_fledge - sp_average)/sp_sd)) |>
+  #remove ttf more than 3 standard deviations away from species average
+  filter(abs_z < 3)
+table(ttf_filtered$Species.Name, ttf_filtered$time_to_fledge)
+table(ttf_filtered$Species.Name, ttf_filtered$cicada_year_binary)#
 
 # ggplot(ttf_filtered, aes(x = time_to_fledge, #fill = as.factor(cicada_year_binary))) +
 #       #geom_density(alpha = 0.5) +
@@ -742,7 +752,7 @@ table(ttf_filtered$Species.Name, ttf_filtered$time_to_fledge) #
 #saved at w = 550 h = 500
 annotation_data <- data.frame(
   Species.Name = c("Eastern Bluebird", "Tree Swallow"),
-  label = c("n = 1532, 176", "n = 450, 33"),
+  label = c("n = 1530, 176", "n = 445, 32"),
   y_select = c(300, 75)
 )
  ggplot(
@@ -821,3 +831,4 @@ annotation_data <- data.frame(
  
  table(ttf_filtered$cicada_year_binary[ttf_filtered$Species.Name == "Eastern Bluebird"])
  table(ttf_filtered$cicada_year_binary[ttf_filtered$Species.Name == "Tree Swallow"])
+ 
