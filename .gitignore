@@ -58,3 +58,6 @@ climate_data.csv
 
 *MAPS data that's too big.
 data/MAPS_1992-2018_cicada_region/MAPS_BANDING_capture_data.csv
+
+#bbs data that's too big.
+data/bbs/bbs_surveys.csv

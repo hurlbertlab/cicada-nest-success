@@ -47,12 +47,12 @@ nest_summaries <- nest_summaries |>
   rm(a)
 
   #set to TRUE because we're dealing with just the missing nest summaries in a run of getting the climate data. 
-  just_errors <- FALSE
+  just_errors <- TRUE
   if(just_errors == TRUE) {
     #we're dealing with errors which are probably just placed e.g. over water or somewhere not covered by daymet. Let's round them.
     #yeah I plotted the 1000s I'm dealing with for the 2025 data and they're all like. In places that daymet really should get no problem. Only a handful in locations over water.
-    nest_summaries$Latitude <- round(nest_summaries$Latitude, digits = 3)
-    nest_summaries$Longitude <- round(nest_summaries$Longitude, digits = 3)
+    nest_summaries$Latitude <- signif(nest_summaries$Latitude, digits = 2)
+    nest_summaries$Longitude <- signif(nest_summaries$Longitude, digits = 2)
   }
   
 #finding location.IDs with missing coordinates
@@ -60,9 +60,9 @@ nest_summaries <- nest_summaries |>
 data_list <- list()
 error_list <- list()
 chunk_size <- 8000  # Number of locations per chunk
-#chunk_size <- nrow(nest_summaries)
+chunk_size <- nrow(nest_summaries)
 num_chunks <- 6 # number of chunks
-#num_chunks <- 1
+num_chunks <- 1
 
 startYear <- 1980
 #startYear <- 2025 #when getting 2025 climate data only
@@ -257,7 +257,7 @@ statuser::table2(climate_data$year)
 
 climate_data <- climate_data |>
   #filter to just the sites within our current filtered nest_summaries
-  filter(site %in% nest_summaries$Location.ID)
+  filter(site %in% (read.csv("data/filtered_nestbox_summaries.csv"))$Location.ID)
 statuser::table2(climate_data$year)
 #hm. okay but all those sites have climate data for everything but 2025. I want those 2025 nest sites from the errors. EDIT: I ran the 500ish missing records and yep, they all errored again. 97.8% is really good data recovery, so will we filter to just the records that have data through 2025. Better to be consistent than have different rules for sites without 2025 daymet data. -> EDIT: No. I want to make different rules if no 2025 data is available.
 
